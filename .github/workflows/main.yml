@@ -86,21 +86,24 @@ jobs:
 
           echo "BACKEND=$BACKEND" >> $GITHUB_ENV
 
-      - uses: qetza/replacetokens-action@v1
+      - name: Render Terraform Templates
+        uses: qetza/replacetokens-action@e693b63d0fac410b1ae61d82cbc540c12f205556 # v1.2.1
         with:
           sources: |
             variables.auto.tfvars.tmpl => variables.auto.tfvars
           variables: >
-            [
-              ${{ toJSON(vars) }},
-              ${{ toJSON(secrets) }},
-              { "SERVICE": "aws-multi-account-agents" },
-              { "BACKEND": "${{ env.BACKEND }}" }
-            ]
+            {
+              "SERVICE": "aws-multi-account-agents",
+              "BACKEND": "${{ env.BACKEND }}",
+              "AWS_REGION": "${{ secrets.AWS_REGION }}",
+              "ADO": "${{ secrets.ADO || vars.ADO }}",
+              "SPOKE_ACCOUNT_ID": "${{ secrets.SPOKE_ACCOUNT_ID || vars.SPOKE_ACCOUNT_ID }}",
+              "STACK": "${{ vars.STACK || secrets.STACK }}"
+            }
           token-pattern: custom
           token-prefix: '${'
           token-suffix: '}'
-          log-level: debug
+          log-level: info
           no-telemetry: true
           root: ${{ env.TERRAGRUNT_WORKING_DIRECTORY }}
 
